@@ -1,0 +1,155 @@
+{
+  "banner": {
+    "eyebrow": {
+      "en": "Vietnam Tour Operator & DMC",
+      "zh": "越南本地地接社",
+      "vi": "Công ty lữ hành & DMC Việt Nam"
+    },
+    "titleTop": {
+      "en": "Discover",
+      "zh": "探索",
+      "vi": "Khám phá"
+    },
+    "titleMain": {
+      "en": "Vietnam",
+      "zh": "越南",
+      "vi": "Việt Nam"
+    },
+    "description": {
+      "en": "From misty rice terraces in the north to lantern‑lit old towns and sun‑soaked southern islands – journeys shaped by locals who know every road, every season and every hidden corner of Vietnam.",
+      "zh": "从北部云雾缭绕的梯田，到灯笼点亮的古镇，再到阳光明媚的南方海岛——由熟悉每条道路、每个季节和每处秘境的本地团队，为您打造难忘的越南之旅。",
+      "vi": "Từ những thửa ruộng bậc thang mờ sương miền Bắc đến phố cổ lung linh đèn lồng và những hòn đảo ngập nắng phương Nam – hành trình được thiết kế bởi người bản địa am hiểu từng cung đường, từng mùa và từng góc khuất của Việt Nam."
+    },
+    "descriptionShort": {
+      "en": "Rice terraces, lantern-lit old towns and tropical islands – journeys shaped by locals who know Vietnam.",
+      "zh": "从云雾梯田到灯笼古镇与热带海岛——由最懂越南的本地团队为您打造旅程。",
+      "vi": "Ruộng bậc thang, phố cổ đèn lồng và đảo nhiệt đới – hành trình do người bản địa am hiểu Việt Nam thiết kế."
+    },
+    "slides": [
+      {
+        "video": "/videos/vn-halong.mp4",
+        "videoMobile": "/videos/vn-halong-m.mp4",
+        "poster": "/videos/vn-halong.webp",
+        "posterMobile": "/videos/vn-halong-m.webp",
+        "caption": {
+          "en": "Ha Long Bay",
+          "zh": "下龙湾",
+          "vi": "Vịnh Hạ Long"
+        }
+      },
+      {
+        "video": "/videos/vn-sapa.mp4",
+        "videoMobile": "/videos/vn-sapa-m.mp4",
+        "poster": "/videos/vn-sapa.webp",
+        "posterMobile": "/videos/vn-sapa-m.webp",
+        "caption": {
+          "en": "Sapa rice terraces",
+          "zh": "沙坝梯田",
+          "vi": "Ruộng bậc thang Sa Pa"
+        }
+      },
+      {
+        "video": "/videos/vn-nho-que.mp4",
+        "videoMobile": "/videos/vn-nho-que-m.mp4",
+        "poster": "/videos/vn-nho-que.webp",
+        "posterMobile": "/videos/vn-nho-que-m.webp",
+        "caption": {
+          "en": "Nho Que River, Ha Giang",
+          "zh": "河江 · 侬桂河",
+          "vi": "Sông Nho Quế, Hà Giang"
+        }
+      },
+      {
+        "video": "/videos/vn-ninh-binh.mp4",
+        "videoMobile": "/videos/vn-ninh-binh-m.mp4",
+        "poster": "/videos/vn-ninh-binh.webp",
+        "posterMobile": "/videos/vn-ninh-binh-m.webp",
+        "caption": {
+          "en": "Ninh Binh at sunset",
+          "zh": "宁平日落",
+          "vi": "Hoàng hôn Ninh Bình"
+        }
+      },
+      {
+        "video": "/videos/vn-mekong.mp4",
+        "videoMobile": "/videos/vn-mekong-m.mp4",
+        "poster": "/videos/vn-mekong.webp",
+        "posterMobile": "/videos/vn-mekong-m.webp",
+        "caption": {
+          "en": "Mekong Delta",
+          "zh": "湄公河三角洲",
+          "vi": "Đồng bằng sông Cửu Long"
+        }
+      },
+      {
+        "video": "/videos/vn-rainforest.mp4",
+        "videoMobile": "/videos/vn-rainforest-m.mp4",
+        "poster": "/videos/vn-rainforest.webp",
+        "posterMobile": "/videos/vn-rainforest-m.webp",
+        "caption": {
+          "en": "Northern rainforest",
+          "zh": "越北雨林",
+          "vi": "Rừng nguyên sinh miền Bắc"
+        }
+      },
+      {
+        "video": "/videos/vn-phu-quoc.mp4",
+        "videoMobile": "/videos/vn-phu-quoc-m.mp4",
+        "poster": "/videos/vn-phu-quoc.webp",
+        "posterMobile": "/videos/vn-phu-quoc-m.webp",
+        "caption": {
+          "en": "Sunset over Phu Quoc",
+          "zh": "富国岛日落",
+          "vi": "Hoàng hôn Phú Quốc"
+        }
+      }
+    ]
+  },
+  "featuredTours": [
+    "ha-long-ninh-binh-da-nang-hoi-an-10-days-9-nights-tour",
+    "hanoi-ha-long-sapa-da-nang-ho-chi-minh",
+    "hanoi-ha-long-ninh-binh-da-nang-phu-quoc",
+    "ha-long-da-nang-9-days-8-nights-tour",
+    "ha-long-ninh-binh-sapa-8-days-7-nights-tour",
+    "da-nang-phu-quoc-tour-8-days-7-nights",
+    "nha-trang-da-lat-mui-ne-mekong-delta-ho-chi-minh",
+    "nha-trang-da-lat-mui-ne-ho-chi-minh-city"
+  ],
+  "longTours": [
+    "nha-trang-da-lat-mui-ne-mekong-delta-ho-chi-minh",
+    "ha-long-ninh-binh-sapa-8-days-7-nights-tour",
+    "da-nang-phu-quoc-tour-8-days-7-nights",
+    "ha-long-da-nang-9-days-8-nights-tour",
+    "northern-vietnam-tour-9-days-8-nights",
+    "ha-long-ninh-binh-da-nang-hoi-an-10-days-9-nights-tour",
+    "hanoi-ha-long-sapa-da-nang-ho-chi-minh",
+    "hanoi-ha-long-ninh-binh-da-nang-phu-quoc",
+    "hanoi-ha-long-ninh-binh-da-nang-ho-chi-minh",
+    "northwest-arc-tour-12-days-11-nights",
+    "splendours-of-vietnam-pristine-beach",
+    "classic-vietnam-ho-chi-minh-city-to-hanoi",
+    "13-days-12-nights-vietnamese-food-tour",
+    "northwest-eastern-inter-line-tour-13-days-12-nights",
+    "vietnam-luxury-tour",
+    "vietnam-tour-13-days-12-nights",
+    "vietnam-a-special-honeymoon",
+    "vietnam-tour-15-days-14-nights",
+    "vietnam-vacation-tour-16-days-15-nights",
+    "vietnam-heritage-discovery-tour-16-days-15-nights",
+    "vietnam-tour-18-days-17-nights",
+    "vietnam-family-adventure",
+    "vietnam-tour-22-days-21-nights",
+    "vietnam-tour-30-days-29-nights"
+  ],
+  "homeThemes": [
+    "luxury",
+    "hand-picked",
+    "culture",
+    "family",
+    "honeymoon",
+    "classic",
+    "photography",
+    "tailor-made"
+  ],
+  "featuredDestinations": ["da-nang", "phu-quoc", "halong-bay", "hanoi", "ho-chi-minh-city"]
+}

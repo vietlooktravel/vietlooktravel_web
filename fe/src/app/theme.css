@@ -1,0 +1,619 @@
+/*
+ * Phần dùng chung (màu, font, hiệu ứng, lớp tiện ích riêng) cho website + khu quản trị.
+ * Được nạp qua site.css (website) và globals.css (khu quản trị).
+ */
+/*
+ * Design tokens – nhận diện Vietlook Travel (logo: xanh dương + mặt trời đỏ cam/vàng).
+ * Bố cục & typography tham khảo localvietnam.com (tiêu đề đậm, phụ đề màu + gạch chân).
+ * Font: Be Vietnam Pro cho mọi ngôn ngữ (đủ dấu tiếng Việt), chữ viết tay Patrick Hand.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #22323d;
+  --surface: #f4f6f8;
+  --muted: #5b6b77;
+  --border: #e3e8ec;
+}
+
+/* Màn hình thấp (laptop nhỏ, trình duyệt có nhiều thanh công cụ): gọn các khung dính bên cạnh */
+@custom-variant short (@media (min-width: 1024px) and (max-height: 900px));
+/* Khung đặt tour dính bên phải: độ thoáng theo NỘI DUNG — BookingWidget tự đo và đặt data-density lên khung
+   (không có = rộng rãi; "mid" = gọn vừa; "compact" = gọn nhất). bk-mid: áp cho cả mid lẫn compact. */
+@custom-variant bk-mid (&:where([data-density="mid"], [data-density="mid"] *, [data-density="compact"], [data-density="compact"] *));
+@custom-variant bk-compact (&:where([data-density="compact"], [data-density="compact"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --font-sans:
+    var(--font-be-vietnam), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif,
+    system-ui, sans-serif;
+}
+
+@theme {
+  /* Xanh Vietlook – màu chủ đạo */
+  --color-brand-50: #eef7fd;
+  --color-brand-100: #d6ebf8;
+  --color-brand-200: #acd5f0;
+  --color-brand-300: #72b6e3;
+  --color-brand-400: #3b98d3;
+  --color-brand-500: #1780c1; /* xanh logo */
+  --color-brand-600: #0f6aa6;
+  --color-brand-700: #0d5687;
+  --color-brand-800: #0f4870;
+  --color-brand-900: #103c5c;
+  --color-brand-950: #0a253c;
+
+  /* Đỏ mặt trời logo – nút kêu gọi hành động */
+  --color-sun-50: #fff1f0;
+  --color-sun-100: #ffdedb;
+  --color-sun-400: #f3685f;
+  --color-sun-500: #ee3b35; /* đỏ logo */
+  --color-sun-600: #d62a24;
+  --color-sun-700: #b0201b;
+
+  /* Vàng nắng – điểm nhấn (sao đánh giá, khối chủ đề) */
+  --color-amber-brand: #f7b32b;
+  /* Tông ấm theo yêu cầu khách (bớt xanh): kem – cát – đất nung – rừng */
+  --color-cream-50: #fbf7f0;
+  --color-cream-100: #f5eee1;
+  --color-cream-200: #ecdfc8;
+  --color-sand-300: #d9c3a0;
+  --color-clay-500: #c5733b;
+  --color-clay-600: #a85d2c;
+  --color-forest-700: #1f4d3f;
+  --color-forest-900: #0f2a22;
+  --color-ink: #22323d;
+  --font-hand: var(--font-hand-vi), "Segoe Print", cursive;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-road: road 1.1s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-drive-in: drive-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-spin-slower: spin 40s linear infinite;
+  --animate-spin-reverse: spin-reverse 60s linear infinite;
+  --animate-spin-orbit: spin 48s linear infinite;
+  --animate-spin-orbit-reverse: spin-reverse 48s linear infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes road {
+    from {
+      background-position-x: 0;
+    }
+    to {
+      background-position-x: -120px;
+    }
+  }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes drive-in {
+    from {
+      opacity: 0;
+      transform: translateX(-28%) scale(0.96);
+      filter: blur(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  /* 0.01 (mắt thường như 0): phần tử mờ hẳn (opacity 0) bị trình duyệt bỏ qua khi đo LCP → tiêu đề banner
+     không được tính là nội dung chính, điểm tốc độ bị đo chậm hơn thực tế */
+  @keyframes fade-up {
+    from {
+      opacity: 0.01;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@keyframes spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+html {
+  scroll-padding-top: 7rem;
+}
+
+/* Lenis (cuộn mượt) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/*
+ * iPhone tự phóng to cả trang khi chạm vào ô nhập có chữ nhỏ hơn 16px (rồi không thu lại) →
+ * trên màn hình cảm ứng nhỏ, mọi ô nhập / chọn / ô văn bản dùng chữ 16px. Máy tính giữ nguyên cỡ chữ.
+ * Ô sửa chữ ngay trên bản thu nhỏ trang (data-inline) giữ cỡ chữ của trang thật.
+ */
+@media (width < 40rem) and (pointer: coarse) {
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="file"],
+    [type="color"],
+    [data-inline]
+  ),
+  select,
+  textarea:not([data-inline]) {
+    font-size: 16px;
+  }
+}
+
+@layer components {
+  /* Tiêu đề lớn kiểu localvietnam: rất đậm, chữ khít */
+  .heading-xl {
+    @apply text-4xl leading-[1.05] font-extrabold tracking-[-0.035em] sm:text-5xl lg:text-6xl;
+  }
+  .heading-lg {
+    @apply text-3xl leading-tight font-bold tracking-[-0.03em] sm:text-4xl lg:text-[2.75rem];
+  }
+
+  /* Khung ảnh bo vòm (arch) – yêu cầu khách: viền mảnh, nền kem, đồng bộ toàn web */
+  .arch {
+    border-radius: 999px 999px 1.25rem 1.25rem;
+  }
+  .arch-frame {
+    border-radius: 999px 999px 1.25rem 1.25rem;
+    border: 1px solid color-mix(in oklab, var(--color-sand-300) 70%, transparent);
+    background: var(--color-cream-100);
+    padding: 0.5rem;
+    box-shadow: 0 18px 40px -24px rgba(60, 40, 10, 0.35);
+  }
+
+  /* Ảnh dạng "blob" hữu cơ như hero các trang điểm đến của localvietnam */
+  .blob {
+    border-radius: 58% 42% 46% 54% / 47% 58% 42% 53%;
+  }
+  .blob-alt {
+    border-radius: 41% 59% 62% 38% / 55% 39% 61% 45%;
+  }
+
+  /* Nét cọ phía sau tiêu đề (localvietnam: "Vietnam Package Tours") */
+  .brush {
+    position: relative;
+    isolation: isolate;
+    padding: 0.15em 0.6em 0.25em;
+  }
+  .brush::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.2em;
+    z-index: -1;
+    background: currentColor;
+    color: var(--brush-color, var(--color-clay-600));
+    opacity: 0.88;
+    -webkit-mask: url("/icons/brush.svg") center / 100% 100% no-repeat;
+    mask: url("/icons/brush.svg") center / 100% 100% no-repeat;
+  }
+
+  /* Đường kẻ đứt kiểu bản đồ lộ trình */
+  .route-dash {
+    background-image: linear-gradient(to right, currentColor 0 55%, transparent 55% 100%);
+    background-size: 14px 2px;
+    background-repeat: repeat-x;
+    background-position: center;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Thanh cuộn mảnh, nhạt cho vùng cuộn trong popup / ngăn kéo (không có nút mũi tên) */
+  /* Firefox: thuộc tính chuẩn. Chrome / Edge / Safari: dùng ::-webkit-scrollbar bên dưới
+     (Chrome bỏ qua ::-webkit-scrollbar nếu có scrollbar-width → chỉ đặt cho trình duyệt không hỗ trợ nó) */
+  @supports not selector(::-webkit-scrollbar) {
+    .scrollbar-thin {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(203 213 225) transparent;
+    }
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgb(203 213 225);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(148 163 184);
+  }
+  .scrollbar-thin::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  /* Vùng cuộn bên trong (khung đặt tour, hộp thoại, menu điện thoại…): ẨN thanh cuộn cho gọn mắt.
+     Còn nội dung phía trên / dưới → mép đó mờ dần (gợi ý cuộn tiếp). Không cuộn được → không mờ gì.
+     Vẫn cuộn bình thường bằng chuột, bàn phím, vuốt. Mờ mép dùng scroll-driven animation (trình duyệt cũ: chỉ ẩn thanh). */
+  .scroll-soft {
+    scrollbar-width: none;
+  }
+  .scroll-soft::-webkit-scrollbar {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-soft {
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 var(--soft-top),
+        #000 calc(100% - var(--soft-bottom)),
+        transparent 100%
+      );
+      animation: scroll-soft-edges linear both;
+      animation-timeline: scroll(self);
+    }
+  }
+
+  /* Nội dung bài viết cẩm nang */
+  .prose-guide {
+    @apply text-[1.05rem] leading-8 text-foreground/90;
+  }
+  .prose-guide h2 {
+    @apply mt-10 mb-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl;
+  }
+  .prose-guide h3 {
+    @apply mt-7 mb-2 text-xl font-semibold text-ink;
+  }
+  .prose-guide p {
+    @apply my-4;
+  }
+  .prose-guide ul {
+    @apply my-4 list-disc space-y-1.5 pl-6 marker:text-brand-500;
+  }
+  .prose-guide ol {
+    @apply my-4 list-decimal space-y-1.5 pl-6 marker:font-semibold marker:text-brand-600;
+  }
+  .prose-guide a {
+    @apply font-medium text-brand-600 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-500;
+  }
+  .prose-guide strong {
+    @apply font-semibold text-ink;
+  }
+  /* Ảnh trong nội dung (bài viết, lịch trình tour, trang chính sách) — cùng quy tắc với trình soạn
+     (globals.css .admin-prose img): giữ cỡ thật, ảnh nhỏ không bị phóng to, ảnh lớn thu vừa khung
+     (ngang ≤ 720px, cao ≤ 600px / 70% màn hình), căn giữa. Bỏ qua width/height ghi sẵn trong HTML cũ
+     (tránh ảnh méo khi bị giới hạn chiều cao). */
+  .prose-guide {
+    display: flow-root; /* chứa ảnh nằm bên trái / phải chữ (bài cũ) */
+  }
+  .prose-guide img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 720px);
+    max-height: min(70vh, 600px);
+    margin: 1.75rem auto;
+    border-radius: 0.75rem;
+  }
+  /* Ảnh có chú thích: <figure><img><figcaption> — khung rộng đúng bằng ảnh, chú thích chữ nhỏ, xám, căn giữa
+     ngay dưới ảnh (không làm khung rộng thêm: contain inline-size). Cùng kiểu với trình soạn (.admin-prose .rt-img-cap). */
+  .prose-guide figure {
+    width: fit-content;
+    max-width: min(100%, 720px);
+    margin: 1.75rem auto;
+  }
+  .prose-guide figure img {
+    margin: 0 auto;
+    max-width: 100%;
+  }
+  .prose-guide figcaption {
+    contain: inline-size;
+    margin-top: 0.5rem;
+    padding-inline: 0.25rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    font-weight: 400;
+    color: var(--color-muted);
+    text-wrap: balance;
+  }
+  @media (min-width: 40rem) {
+    .prose-guide figcaption {
+      font-size: 0.875rem;
+    }
+  }
+  /* Ghi công tác giả ảnh trong chú thích: <span class="photo-credit">Photo: <a>Tác giả</a> / …</span> —
+     dòng riêng dưới mô tả, chữ nhỏ hơn, mờ hơn; link kín đáo (gạch chân khi rê chuột). */
+  .prose-guide .photo-credit {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--color-muted) 80%, white);
+  }
+  .prose-guide .photo-credit a {
+    font-weight: inherit;
+    color: inherit;
+    text-decoration: none;
+  }
+  .prose-guide .photo-credit a:hover {
+    color: var(--color-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  @media (min-width: 40rem) {
+    .prose-guide .photo-credit {
+      font-size: 0.75rem;
+    }
+  }
+  /* Bảng (so sánh, giá, thời tiết…): khung bo góc viền nhạt, hàng tiêu đề nền xanh nhạt, đường kẻ giữa các hàng,
+     hàng chẵn nền xám rất nhạt. Bảng rộng hơn màn hình → cuộn ngang trong khung .table-wrap (trang bài viết
+     tự bọc bảng, xem travel-guide/[slug]/page.js), không làm vỡ bề ngang trang. Bảng chưa được bọc: tự cuộn. */
+  .prose-guide .table-wrap,
+  .prose-guide > table {
+    margin: 1.75rem 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+  }
+  .prose-guide > table {
+    display: block;
+  }
+  .prose-guide table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .prose-guide :is(th, td) {
+    min-width: 6.5rem;
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .prose-guide th {
+    font-weight: 600;
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-brand-50) 60%, white);
+  }
+  .prose-guide thead th {
+    background: var(--color-brand-50);
+    color: var(--color-brand-900);
+    border-bottom: 2px solid var(--color-brand-100);
+    vertical-align: bottom;
+  }
+  .prose-guide tbody tr:nth-child(even) > td {
+    background: color-mix(in srgb, var(--color-surface) 65%, white);
+  }
+  .prose-guide tbody tr:last-child > :is(th, td) {
+    border-bottom: 0;
+  }
+  .prose-guide :is(th, td) > :is(p, ul, ol) {
+    margin: 0;
+  }
+  .prose-guide :is(th, td) > * + * {
+    margin-top: 0.5em;
+  }
+  /* Điện thoại: bảng co vừa khung (cột chia đều, chữ tự xuống dòng) → KHÔNG cuộn ngang trong bài
+     (vuốt xiên trong khung cuộn ngang làm trang bị "kẹt", phải đặt ngón tay chỗ khác mới lướt tiếp) */
+  @media (width < 40rem) {
+    .prose-guide .table-wrap,
+    .prose-guide > table {
+      overflow: hidden;
+    }
+    .prose-guide table {
+      table-layout: fixed;
+      font-size: 0.8125rem;
+    }
+    .prose-guide :is(th, td) {
+      min-width: 0;
+      padding: 0.5rem 0.625rem;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+  }
+  @media (min-width: 40rem) {
+    .prose-guide table {
+      font-size: 0.9375rem;
+    }
+    .prose-guide :is(th, td) {
+      padding: 0.75rem 1rem;
+    }
+  }
+  /* bài cũ: ảnh có lớp alignleft / alignright nằm bên trái / phải chữ (màn hẹp: căn giữa như mọi ảnh) */
+  @media (min-width: 40rem) {
+    .prose-guide .alignleft {
+      float: left;
+      max-width: min(45%, 360px);
+      margin: 0.4rem 1.5rem 1rem 0;
+    }
+    .prose-guide .alignright {
+      float: right;
+      max-width: min(45%, 360px);
+      margin: 0.4rem 0 1rem 1.5rem;
+    }
+    .prose-guide figure:is(.alignleft, .alignright) img {
+      max-width: 100%;
+    }
+    .prose-guide :is(h2, h3) {
+      clear: both;
+    }
+  }
+}
+
+/*
+ * Mobile (<640px): biến lưới thẻ thành dải vuốt ngang có snap, thẻ 82% bề rộng (hé thẻ kế tiếp
+ * để gợi ý vuốt). Từ 640px trở lên giữ nguyên lưới của desktop.
+ */
+@utility rail {
+  @media (width < 40rem) {
+    display: flex !important;
+    gap: 0.875rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    margin-inline: -1rem;
+    padding: 0.875rem 1rem 0.75rem;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    & > * {
+      flex: 0 0 82%;
+      min-width: 0;
+      scroll-snap-align: start;
+    }
+  }
+}
+
+/*
+ * Tiếng Trung: chữ Hán là khối vuông đặc – bỏ khoảng cách chữ âm (tracking-tight của tiêu đề tiếng Anh)
+ * và nới dòng để các chữ không dính nhau.
+ */
+:lang(zh) :is(h1, h2, h3, h4),
+:lang(zh) :is(h1, h2, h3, h4) * {
+  letter-spacing: 0.02em !important;
+}
+:lang(zh) :is(h1, h2, h3, h4) {
+  line-height: 1.3;
+}
+:lang(zh) :is(h1, h2) > span {
+  line-height: 1.15 !important;
+}
+/* Chữ viết tay (Caveat không có chữ Hán) → nới dòng, cỡ nhỏ lại cho cân */
+:lang(zh) .font-hand {
+  line-height: 1.45 !important;
+  font-size: 1.2rem;
+}
+
+/*
+ * Tiếng Việt: Poppins thiếu các chữ có dấu thuộc khối Latin Extended Additional (ạ, ế, ộ…) nên chữ
+ * sẽ bị lẫn font hệ thống → dùng Be Vietnam Pro (cùng phong cách hình học) cho toàn trang,
+ * chữ viết tay dùng Patrick Hand (Caveat không có dấu tiếng Việt). Dấu chồng (ấ, ổ) cần dòng thoáng hơn.
+ */
+/* --font-sans nằm trong @theme inline (giá trị bị chép thẳng vào .font-sans) → ghi đè font-family trực tiếp */
+html:lang(vi),
+:lang(vi) .font-sans {
+  font-family: var(--font-be-vietnam), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+:root:lang(vi) {
+  --font-hand: var(--font-hand-vi), "Segoe Print", cursive;
+}
+:lang(vi) :is(h1, h2, h3, h4) {
+  line-height: 1.25;
+}
+
+/* Chống rớt 1 chữ lẻ xuống dòng cuối: tiêu đề cân dòng, đoạn văn ngắt đẹp.
+   Đặt trong @layer base để class Tailwind (text-balance, text-left…) vẫn ghi đè được. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+  }
+}
+
+/* Dải logo chạy ngang (PartnerStrip) – theo mẫu TranDuyMedia.
+   Dừng khi rê chuột hoặc khi focus bằng bàn phím – luôn chạy, kể cả khi Windows tắt hiệu ứng. */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-spin-slower,
+  .animate-spin-reverse,
+  .animate-float,
+  .animate-road {
+    animation: none !important;
+  }
+}
+
+/* Độ mờ 2 mép của .scroll-soft theo vị trí cuộn (đầu: chỉ mờ đáy · giữa: mờ cả 2 · cuối: chỉ mờ đỉnh) */
+@property --soft-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --soft-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-soft-edges {
+  0% {
+    --soft-top: 0px;
+    --soft-bottom: 28px;
+  }
+  8% {
+    --soft-top: 28px;
+  }
+  92% {
+    --soft-bottom: 28px;
+  }
+  100% {
+    --soft-top: 28px;
+    --soft-bottom: 0px;
+  }
+}
