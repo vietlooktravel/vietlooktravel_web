@@ -318,9 +318,9 @@ export const visaTerms = [
   {
     term: { en: "Night surcharge", zh: "夜间附加费", vi: "Phụ phí ban đêm" },
     def: {
-      en: "Extra fee for services between 23:00 and 06:00.",
-      zh: "23:00–06:00 期间服务的额外费用。",
-      vi: "Phí cộng thêm cho dịch vụ từ 23:00 đến 06:00.",
+      en: "Extra fee for services between 22:00 and 08:00.",
+      zh: "22:00–08:00 期间服务的额外费用。",
+      vi: "Phí cộng thêm cho dịch vụ từ 22:00 đến 08:00.",
     },
   },
   {
