@@ -767,6 +767,10 @@ function SmallGroupCard() {
               Ví dụ: tour giá 100 USD/người, 2 khách → cộng 30% = 260 USD cho cả đoàn. Trẻ em được
               miễn phí thì không tính vào số khách. Nhập 0 nếu không muốn cộng.
             </span>
+            <span className="mt-0.5 block">
+              Tour riêng tính tối thiểu 2 khách nên khách đi 1 mình dùng mức “2 khách”. Mức “1
+              khách” chỉ dùng cho tour ghép.
+            </span>
           </>
         }
       >

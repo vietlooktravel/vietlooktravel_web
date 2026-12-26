@@ -305,8 +305,10 @@ describe("giá theo mẫu thông tin tour", async () => {
       estimatePrice(tour, { adults: 2, date: "2027-02-10", hotelClass: 3 }).total,
       920 + 138,
     ));
-  it("1 khách (chưa có bậc 1 khách): giá bậc gần nhất + phòng đơn", () =>
-    assert.equal(estimatePrice(tour, { adults: 1 }).total, 580));
+  it("1 khách (chưa có bậc 1 khách): tour riêng = giá 2 khách; tour ghép = giá bậc gần nhất + phòng đơn", () => {
+    assert.equal(estimatePrice(tour, { adults: 1 }).total, 920);
+    assert.equal(estimatePrice({ ...tour, tourType: "group" }, { adults: 1 }).total, 580);
+  });
   it("đông hơn bậc cuối → giá bậc cuối", () =>
     assert.equal(estimatePrice(tour, { adults: 8, hotelClass: 4 }).total, 480 * 8));
   it("tour không có bảng giá → giá bán", () =>

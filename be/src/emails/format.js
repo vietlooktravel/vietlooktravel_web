@@ -251,6 +251,8 @@ export function priceLineLabel(label, lang) {
   m = s.match(/^Holiday surcharge (?:× (\d+)|(\d+)%)/);
   if (m) return m[1] ? `${w.holiday} × ${m[1]}` : `${w.holiday} ${m[2]}%`;
   if (/^Single supplement/.test(s)) return w.single;
+  m = s.match(/^Private tour minimum \((\d+) guests\)/);
+  if (m) return w.privateMinimum(m[1]);
   m = s.match(/^Small-group supplement \((\d+) guests?\) \+(\d+)%/);
   if (m) return w.smallGroup(Number(m[1]), m[2]);
   return s;

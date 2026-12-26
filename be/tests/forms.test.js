@@ -83,7 +83,9 @@ describe("giá tạm tính — bảng giá theo mẫu tour", () => {
   it("1 khách: giá bậc 1 khách + phụ thu phòng đơn; có trẻ đi cùng thì không phụ thu phòng đơn", () => {
     assert.equal(estimatePrice(TOUR, { adults: 1, hotelClass: 5 }).total, 700 + 90);
     const withChild = estimatePrice(TOUR, { adults: 1, childAges: [10], hotelClass: 3 });
-    assert.equal(withChild.total, 400 + 320);
+    assert.equal(withChild.total, 400 * 2); // tour riêng: tối thiểu bằng 2 người lớn
+    const group = { ...TOUR, tourType: "group" };
+    assert.equal(estimatePrice(group, { adults: 1, childAges: [10] }).total, 400 + 320);
   });
 
   it("chưa có bảng giá → giá bán; không có giá → total null (báo giá sau)", () => {

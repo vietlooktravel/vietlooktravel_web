@@ -12,12 +12,11 @@ import {
   weekdayShort,
 } from "@/lib/dates";
 import {
-  childPercent,
+  PRIVATE_MIN_GUESTS,
   hotelClasses,
   isHoliday,
-  payingGuests,
   smallGroupPercent,
-  unitPrice,
+  tourBase,
 } from "@/lib/pricing";
 import { tr } from "@/i18n/config";
 import { childRatesSummary } from "@/components/tours/PriceTable";
@@ -101,6 +100,12 @@ const EXTRA_LABEL = {
     vi: "Phụ thu ngày lễ & cao điểm",
   },
   single: { en: "Single supplement", zh: "单房差", vi: "Phụ thu phòng đơn" },
+  // Tour riêng chưa tới giá 2 người lớn → thu thêm cho đủ
+  minimum: {
+    en: `Private tour (minimum charge: ${PRIVATE_MIN_GUESTS} guests)`,
+    zh: `私人团（最低按${PRIVATE_MIN_GUESTS}人计费）`,
+    vi: `Tour riêng (tính tối thiểu ${PRIVATE_MIN_GUESTS} khách)`,
+  },
 };
 // Phụ thu nhóm nhỏ — có số khách và % trong nhãn
 const SMALL_GROUP_LABEL = {
@@ -222,15 +227,13 @@ export default function BookingWidget({ lang, tour, t, c, payment, smallGroup })
 
   // Giá tạm tính theo bảng giá trong CMS: bậc số khách, % trẻ em theo tuổi, phụ thu ngày lễ & cao điểm / phòng đơn
   // (cùng công thức với máy chủ — lib/pricing.js; máy chủ tính lại khi nhận đơn)
-  const unit = unitPrice(tour, adults + ages.length, cls);
-
   const estimate = useMemo(() => {
-    if (!unit) return null;
-    const kids = ages.map((a) => Math.round((unit * childPercent(tour, a)) / 100));
+    const tourPrice = tourBase(tour, adults, ages, cls);
+    if (!tourPrice) return null;
+    const { unit, guests, kids, topUp, base } = tourPrice;
     const extras = [];
-    const base = unit * adults + kids.reduce((x, y) => x + y, 0);
-    // Phụ thu nhóm nhỏ: chỉ tour chưa có bảng giá theo số khách (cùng công thức máy chủ — lib/pricing.js)
-    const guests = payingGuests(tour, adults, ages);
+    if (topUp > 0) extras.push({ key: "minimum", amount: topUp });
+    // Phụ thu nhóm nhỏ: chỉ tour chưa có bảng giá theo số khách
     const groupPct = smallGroupPercent(tour, guests, smallGroup);
     if (groupPct > 0)
       extras.push({
@@ -243,17 +246,17 @@ export default function BookingWidget({ lang, tour, t, c, payment, smallGroup })
       const holiday = tour.pricing?.holidaySurcharge;
       const percent = tour.pricing?.holidayPercent;
       let amount = 0;
-      if (holiday > 0)
-        amount += holiday * (adults + ages.filter((a) => childPercent(tour, a) > 0).length);
+      if (holiday > 0) amount += holiday * guests;
       if (percent > 0) amount += Math.round((base * percent) / 100);
       if (amount > 0) extras.push({ key: "holiday", amount });
     }
     const single = tour.pricing?.singleSupplement;
-    if (single > 0 && adults === 1 && !ages.length) extras.push({ key: "single", amount: single });
+    if (single > 0 && adults === 1 && !ages.length && !topUp)
+      extras.push({ key: "single", amount: single });
     const total =
       unit * adults + kids.reduce((s, x) => s + x, 0) + extras.reduce((s, x) => s + x.amount, 0);
-    return { adults: unit * adults, kids, extras, total };
-  }, [unit, adults, ages, date, tour, smallGroup]);
+    return { unit, adults: unit * adults, kids, extras, total };
+  }, [adults, ages, cls, date, tour, smallGroup]);
 
   // Chọn lại ngày → bỏ lỗi cũ của ô ngày (không để "chọn ngày trong tương lai" khi đã chọn đúng)
   const pickDate = (v) => {
@@ -548,7 +551,7 @@ export default function BookingWidget({ lang, tour, t, c, payment, smallGroup })
                   <div className="space-y-2 text-sm leading-snug text-muted bk-mid:space-y-1.5 bk-compact:space-y-0.5 bk-compact:text-[0.8rem]">
                     <p className="flex items-start justify-between gap-4">
                       <span className="min-w-0">
-                        {pax(adults, c.adult, c.adults)} × {formatUSD(unit)}
+                        {pax(adults, c.adult, c.adults)} × {formatUSD(estimate.unit)}
                       </span>
                       <span className="shrink-0 font-medium whitespace-nowrap text-ink tabular-nums">
                         {formatUSD(estimate.adults)}

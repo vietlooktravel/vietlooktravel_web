@@ -4,13 +4,15 @@
  * Website dùng cùng công thức (fe/src/lib/pricing.js) để hiển thị trước cho khách.
  *
  * 1. Giá / người lớn: bảng "giá theo số khách × hạng khách sạn" (groupTiers: price = 3★, price4, price5) theo
- *    tổng số khách và hạng khách chọn; không có bảng → giá bán `price`.
+ *    số khách phải trả tiền (trẻ miễn phí không tính) và hạng khách chọn; không có bảng → giá bán `price`.
  * 2. Trẻ em: % giá người lớn theo độ tuổi (childRates). Chưa cấu hình → < 5 tuổi miễn phí, 5–10 tuổi 75%, ≥ 11 như người lớn.
  * 3. Phụ thu ngày lễ & cao điểm nếu ngày khởi hành nằm trong holidayDates (YYYY-MM-DD hoặc MM-DD lặp hằng năm):
  *    số tiền / khách (holidaySurcharge) và / hoặc % trên tiền tour (holidayPercent).
  * 4. Phụ thu phòng đơn: khi chỉ có 1 người lớn.
  * 5. Phụ thu nhóm nhỏ (CMS → Cài đặt, truyền vào qua `smallGroup`): CHỈ tour chưa có bảng giá theo số khách —
  *    % trên tiền tour (người lớn + trẻ em) theo số khách phải trả tiền (trẻ miễn phí không tính).
+ * 6. Tour riêng: tiền tour tối thiểu bằng giá 2 người lớn. Đoàn chưa tới mức đó (1 khách, 1 lớn + bé miễn phí,
+ *    1 lớn + 1 bé giảm giá) → thu đúng bằng 2 người lớn, không cộng phụ thu phòng đơn. Tour ghép không áp dụng.
  */
 const DEFAULT_CHILD = [
   { minAge: 0, maxAge: 4, percent: 0 },
@@ -82,6 +84,34 @@ export function childPercent(tour, age) {
 export const payingGuests = (tour, adults, childAges = []) =>
   adults + childAges.filter((a) => childPercent(tour, a) > 0).length;
 
+/** Tour riêng: số khách tối thiểu phải trả tiền */
+export const PRIVATE_MIN_GUESTS = 2;
+
+/**
+ * Tiền tour trước phụ thu — khung đặt tour trên website và máy chủ dùng chung.
+ * - guests: số khách dùng để chọn bậc giá và tính phụ thu (trẻ miễn phí không tính)
+ * - topUp: tiền thêm cho đủ giá 2 người lớn khi đoàn tour riêng chưa tới mức tối thiểu (1 khách, 1 lớn + 1 bé giảm giá…)
+ * Chưa chọn loại tour = tour riêng (giống website hiển thị). CMS có nhập giá riêng cho đúng 1 khách → theo giá đó.
+ * @returns {{ unit:number, guests:number, kids:number[], topUp:number, base:number } | null} null = chưa có giá
+ */
+export function tourBase(tour, adults, childAges = [], hotelClass) {
+  const paying = payingGuests(tour, adults, childAges);
+  const percents = childAges.map((a) => childPercent(tour, a));
+  const soloPrice = paying === 1 && pricedTiers(tour).some((t) => t.maxPax === 1);
+  const belowMin =
+    tour?.tourType !== "group" &&
+    !soloPrice &&
+    adults * 100 + percents.reduce((s, p) => s + p, 0) < PRIVATE_MIN_GUESTS * 100;
+
+  const guests = belowMin ? PRIVATE_MIN_GUESTS : paying;
+  const unit = unitPrice(tour, guests, hotelClass);
+  if (!unit) return null;
+  const kids = percents.map((p) => Math.round((unit * p) / 100)); // làm tròn đô la
+  const subtotal = unit * adults + kids.reduce((s, x) => s + x, 0);
+  const topUp = belowMin ? Math.max(0, round(unit * PRIVATE_MIN_GUESTS - subtotal)) : 0;
+  return { unit, guests, kids, topUp, base: subtotal + topUp };
+}
+
 /**
  * % phụ thu nhóm nhỏ theo cài đặt CMS. 0 khi: tắt / chưa truyền cài đặt / tour đã có bảng giá theo số khách
  * (bảng giá đó đã tính theo số khách) / chưa có giá.
@@ -109,27 +139,26 @@ export function estimatePrice(
   tour,
   { adults = 1, childAges = [], date = "", hotelClass, smallGroup } = {},
 ) {
-  const pax = adults + childAges.length;
-  const unit = unitPrice(tour, pax, hotelClass);
-  if (!unit) return { total: null, lines: [] };
+  const tourPrice = tourBase(tour, adults, childAges, hotelClass);
+  if (!tourPrice) return { total: null, lines: [] };
+  const { unit, guests, kids, topUp, base } = tourPrice;
 
   const lines = [{ label: `${adults} adult(s) × $${unit}`, amount: round(unit * adults) }];
-  childAges.forEach((age) => {
-    const pct = childPercent(tour, age);
-    lines.push({ label: `Child ${age}y (${pct}%)`, amount: Math.round((unit * pct) / 100) }); // làm tròn đô la như website
-  });
-  const base = lines.reduce((s, l) => s + l.amount, 0); // tiền tour (người lớn + trẻ em)
-  const paying = payingGuests(tour, adults, childAges);
-  const groupPct = smallGroupPercent(tour, paying, smallGroup);
+  childAges.forEach((age, i) =>
+    lines.push({ label: `Child ${age}y (${childPercent(tour, age)}%)`, amount: kids[i] }),
+  );
+  if (topUp > 0)
+    lines.push({ label: `Private tour minimum (${PRIVATE_MIN_GUESTS} guests)`, amount: topUp });
+  const groupPct = smallGroupPercent(tour, guests, smallGroup);
   if (groupPct > 0)
     lines.push({
-      label: `Small-group supplement (${paying} guest${paying === 1 ? "" : "s"}) +${groupPct}%`,
+      label: `Small-group supplement (${guests} guest${guests === 1 ? "" : "s"}) +${groupPct}%`,
       amount: Math.round((base * groupPct) / 100),
     });
   if (isHoliday(tour, date)) {
     const surcharge = tour?.pricing?.holidaySurcharge;
     if (surcharge > 0) {
-      lines.push({ label: `Holiday surcharge × ${paying}`, amount: round(surcharge * paying) });
+      lines.push({ label: `Holiday surcharge × ${guests}`, amount: round(surcharge * guests) });
     }
     const percent = tour?.pricing?.holidayPercent;
     if (percent > 0)
@@ -139,7 +168,7 @@ export function estimatePrice(
       });
   }
   const single = tour?.pricing?.singleSupplement;
-  if (single > 0 && adults === 1 && childAges.length === 0)
+  if (single > 0 && adults === 1 && childAges.length === 0 && !topUp)
     lines.push({ label: "Single supplement", amount: round(single) });
 
   return { total: round(lines.reduce((s, l) => s + l.amount, 0)), lines };

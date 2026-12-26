@@ -1277,7 +1277,10 @@ const GeneralSection = memoOn(
             </div>
           </div>
 
-          <Field label="Tour ghép hay tour riêng">
+          <Field
+            label="Tour ghép hay tour riêng"
+            hint="Tour riêng thu tối thiểu bằng giá 2 người lớn, kể cả khi khách đi 1 mình hoặc 1 người lớn đi cùng 1 bé. Tour ghép tính theo số khách thật."
+          >
             <Segmented
               label="Tour ghép hay tour riêng"
               options={TOUR_TYPES}
@@ -1893,7 +1896,7 @@ const PricingSection = memoOn(
             </Field>
           </div>
 
-          <PricePreview price={t.price} pricing={p} />
+          <PricePreview price={t.price} pricing={p} tourType={t.tourType} />
 
           {hasOldTables && (
             <PriceTablesEditor
@@ -1906,7 +1909,7 @@ const PricingSection = memoOn(
       </Section>
     );
   },
-  ["price", "originalPrice", "pricing", "content", "seo"],
+  ["price", "originalPrice", "pricing", "tourType", "content", "seo"],
 );
 
 /* =========================================================================
@@ -1970,15 +1973,15 @@ function useSmallGroup() {
   return setting;
 }
 
-function PricePreview({ price, pricing }) {
+function PricePreview({ price, pricing, tourType }) {
   const smallGroup = useSmallGroup();
   const [adults, setAdults] = useState("2");
   const [ages, setAges] = useState("");
   const [date, setDate] = useState("");
   const [hotelClass, setHotelClass] = useState(3);
   const tour = useMemo(
-    () => ({ price: numOrNull(price), pricing: cleanPricing(pricing) }),
-    [price, pricing],
+    () => ({ tourType, price: numOrNull(price), pricing: cleanPricing(pricing) }),
+    [tourType, price, pricing],
   );
   const hasClasses = tour.pricing.groupTiers.some((x) => x.price4 != null || x.price5 != null);
   const childAges = ages

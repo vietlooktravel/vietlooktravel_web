@@ -821,6 +821,7 @@ function TourSample({ lang, dict, catalog }) {
                         slug: tour.slug,
                         title,
                         code: tour.code,
+                        tourType: tour.tourType,
                         price: tour.price,
                         originalPrice: tour.originalPrice,
                         days: tour.days,
